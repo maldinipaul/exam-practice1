@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷题工具</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--indigo:#4F46E5;--green:#10B981;--red:#EF4444;--amber:#F59E0B;--gray:#6B7280;--bg:#F8FAFC;--card:#FFF;--border:#E2E8F0;--text:#1E293B;--text-muted:#94A3B8}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.app{max-width:780px;margin:0 auto;padding:24px 16px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+header h1{font-size:22px;font-weight:700}
+.badge{font-size:13px;color:var(--text-muted);background:var(--border);padding:2px 10px;border-radius:12px}
+.tabs{display:flex;gap:4px;background:var(--border);border-radius:10px;padding:3px;margin-bottom:24px}
+.tab{flex:1;text-align:center;padding:8px 0;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--gray)}
+.tab.active{background:var(--card);color:var(--indigo);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.panel{display:none}.panel.active{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;font-size:14px;font-weight:500;border:none;cursor:pointer}
+.btn-primary{background:var(--indigo);color:#fff}.btn-red{background:var(--red);color:#fff}.btn-outline{background:none;border:1px solid var(--border);color:var(--gray)}
+.btn-sm{font-size:13px;padding:5px 12px}.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:36px 20px;text-align:center;cursor:pointer}
+.upload-zone:hover{border-color:var(--indigo);background:#EEF2FF}
+.upload-zone p{color:var(--gray);font-size:14px}
+.upload-zone .hint{font-size:12px;color:var(--text-muted);margin-top:4px}
+#file-input{display:none}
+.filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-row select{padding:6px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card)}
+.q-list{list-style:none}
+.q-item{padding:14px 0;border-bottom:1px solid var(--border);font-size:14px}
+.q-tag{display:inline-block;padding:1px 8px;border-radius:4px;font-size:11px;background:#EEF2FF;color:var(--indigo)}
+.practice-header{text-align:center;margin-bottom:20px}
+.practice-header .counter{font-size:14px;color:var(--gray)}
+.progress-bar{width:100%;height:4px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden}
+.progress-fill{height:100%;background:var(--indigo);border-radius:2px;transition:width .2s}
+.q-card .q-body{font-size:17px;line-height:1.7;margin-bottom:16px}
+.q-card .q-options{display:flex;flex-direction:column;gap:6px}
+.q-card .q-options label{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:14px}
+.q-card .q-options label:hover{border-color:var(--indigo);background:#EEF2FF}
+.q-card .q-options label.correct-hit{border-color:var(--green);background:#D1FAE5;color:#065F46;font-weight:600}
+.q-card .q-options label.wrong-hit{border-color:var(--red);background:#FEE2E2;color:#991B1B;font-weight:600}
+.q-card .q-options label.show-answer{border-color:var(--green);background:#DCFCE7;color:#065F46;font-weight:500}
+.q-card .q-options label.locked{cursor:default;opacity:.85}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:8px;font-size:15px;font-weight:500;display:none}
+.feedback.show{display:block}.feedback.correct{background:#D1FAE5;color:#065F46}.feedback.incorrect{background:#FEE2E2;color:#991B1B}
+.practice-actions{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.src-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.src-grid label{display:flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;cursor:pointer;background:var(--card)}
+.src-grid label input{accent-color:var(--indigo)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;z-index:999;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.stat-row{display:flex;gap:12px;flex-wrap:wrap}
+.stat-item{flex:1;min-width:80px;text-align:center;padding:14px 8px;background:var(--bg);border-radius:10px}
+.stat-item .num{font-size:26px;font-weight:700}
+.stat-item .label{font-size:12px;color:var(--gray);margin-top:2px}
+.score-line{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:14px;color:var(--gray)}
+.empty-state{text-align:center;padding:36px 20px;color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>刷题工具</h1><span class="badge" id="total-badge">0 题</span></header>
+<div class="tabs">
+<button class="tab active" data-tab="import">导入</button>
+<button class="tab" data-tab="browse">题库</button>
+<button class="tab" data-tab="practice">练习</button>
+<button class="tab" data-tab="stats">统计</button>
+</div>
+<div class="panel active" id="panel-import">
+<div class="card"><div class="upload-zone" id="drop-zone"><p>点击或拖拽文件到此区域</p><div class="hint">支持 .docx 和 .pdf | 可一次选择多个文件</div></div><input type="file" id="file-input" accept=".docx,.pdf" multiple></div>
+<div id="import-result" class="card" style="display:none"></div>
+<div id="imported-sources" class="card"></div>
+</div>
+<div class="panel" id="panel-browse">
+<div class="card"><div class="filter-row"><select id="filter-type"><option value="">全部类型</option><option value="choice">单选题</option><option value="multichoice">多选题</option><option value="truefalse">判断题</option><option value="fill">填空题</option><option value="qa">问答题</option></select><select id="filter-source"><option value="">全部来源</option></select><button class="btn btn-sm btn-outline" onclick="applyFilter()">筛选</button><button class="btn btn-sm btn-red" onclick="clearAll()">清空题库</button></div></div>
+<div class="card"><div id="q-list"><div class="empty-state"><h3>暂无题目</h3></div></div></div>
+</div>
+<div class="panel" id="panel-practice">
+<div id="practice-setup">
+<div class="card">
+<div style="font-size:15px;font-weight:600;margin-bottom:14px">练习设置</div>
+<div class="filter-row"><select id="practice-type"><option value="">全部题型</option><option value="choice">单选题</option><option value="multichoice">多选题</option><option value="truefalse">判断题</option><option value="fill">填空题</option><option value="qa">问答题</option></select></div>
+<div id="practice-sources" class="src-grid"></div>
+<div style="margin-bottom:14px"><label><input type="checkbox" id="shuffle-mode" checked> 随机出题</label></div>
+<button class="btn btn-primary" onclick="startPractice()">开始练习</button>
+</div>
+</div>
+<div id="practice-session" style="display:none">
+<div class="practice-header"><div class="counter" id="p-counter">第 1 / 10 题</div><div class="progress-bar"><div class="progress-fill" id="p-progress" style="width:10%"></div></div></div>
+<div class="card q-card" id="q-card"><div class="q-body" id="p-question"></div><div class="q-options" id="p-options"></div><div class="feedback" id="p-feedback"></div></div>
+<div class="practice-actions" id="p-actions"><button class="btn btn-outline" onclick="prevQuestion()">上一题</button><button class="btn btn-primary" onclick="nextQuestion()">下一题</button><button class="btn btn-outline btn-sm" onclick="endPractice()">结束练习</button></div>
+</div>
+</div>
+<div class="panel" id="panel-stats">
+<div class="card"><div class="stat-row"><div class="stat-item"><div class="num" id="s-total">0</div><div class="label">总题数</div></div><div class="stat-item"><div class="num" id="s-practiced">0</div><div class="label">已练习</div></div><div class="stat-item"><div class="num" id="s-correct">0</div><div class="label" style="color:var(--green)">答对</div></div><div class="stat-item"><div class="num" id="s-incorrect">0</div><div class="label" style="color:var(--red)">答错</div></div></div></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let questions=[],pQueue=[],pIdx=0,pAnswered=false
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show';setTimeout(()=>t.className='toast',2000)}
+function typeLabel(t){return{choice:'单选题',multichoice:'多选题',truefalse:'判断题',fill:'填空题',qa:'问答题'}[t]||t}
+
+// Tab switch
+document.querySelectorAll('.tab').forEach(function(btn){
+btn.addEventListener('click',function(){
+document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active')})
+document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')})
+btn.classList.add('active')
+document.getElementById('panel-'+btn.dataset.tab).classList.add('active')
+if(btn.dataset.tab==='browse')fetchQuestions()
+if(btn.dataset.tab==='stats')fetchStats()
+if(btn.dataset.tab==='import'||btn.dataset.tab==='practice')fetchSources()
+})})
+
+async function api(url,opts){const r=await fetch(url,opts||{});return r.json()}
+async function fetchQuestions(){const type=document.getElementById('filter-type').value,src=document.getElementById('filter-source').value,params=new URLSearchParams();if(type)params.set('type',type);if(src)params.set('source',src);questions=await api('/api/questions?'+params.toString());renderQuestions()}
+function renderQuestions(){const el=document.getElementById('q-list');if(!questions.length){el.innerHTML='<div class=\"empty-state\"><h3>暂无题目</h3></div>';return}
+el.innerHTML='<ul class=\"q-list\">'+questions.map(function(q){return '<li class=\"q-item\">'+q.question.substring(0,80)+(q.question.length>80?'\u2026':'')+'<br><span class=\"q-tag\">'+typeLabel(q.type)+'</span>'+(q.hasAnswer?' 有答案':' 无答案')+'</li>'} ).join('')+'</ul>'}
+
+async function fetchSources(){const sources=await api('/api/sources');const sel1=document.getElementById('filter-source');const div2=document.getElementById('practice-sources')
+if(div2&&sources.length){div2.innerHTML='<label><input type=\"checkbox\" checked onchange=\"toggleAllSources(this)\"> \u5168\u90e8</label>'+sources.map(function(s){return '<label><input type=\"checkbox\" checked value=\"'+s+'\" onchange=\"updateSourceAll()\"> '+s+'</label>'}).join('')}
+if(sel1){const cur=sel1.value;sel1.innerHTML='<option value=\"\">\u5168\u90e8\u6765\u6e90</option>'+sources.map(function(s){return '<option value=\"'+s+'\">'+s+'</option>'}).join('');sel1.value=cur}
+const cont=document.getElementById('imported-sources')
+if(sources.length){cont.innerHTML='<div style=\"font-size:15px;font-weight:600;margin-bottom:10px\">已导入的文档</div><ul style=\"list-style:none\">'+sources.map(function(s){return '<li style=\"padding:6px 0;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--gray)\">'+s+' <button class=\"btn btn-sm btn-red\" onclick=\"deleteSource(\''+s+'\')\">删除</button></li>'}).join('')+'</ul>'}
+else{cont.innerHTML=''}}
+
+function toggleAllSources(cb){const div=document.getElementById('practice-sources');if(!div)return;div.querySelectorAll('input[type=\"checkbox\"]').forEach(function(c){if(c!==cb)c.checked=cb.checked})}
+function updateSourceAll(){const div=document.getElementById('practice-sources');if(!div)return;const selAll=div.querySelector('input[onchange*=\"toggleAll\"]');const others=div.querySelectorAll('input[type=\"checkbox\"]:not([onchange*=\"toggleAll\"])');if(selAll)selAll.checked=Array.from(others).every(function(c){return c.checked})}
+
+async function deleteSource(name){if(!confirm('确定要删除\"'+name+'\"的所有题目吗？'))return;const r=await fetch('/api/delete-source',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:name})});const d=await r.json();toast('已删除 '+d.deleted+' 道题');fetchSources();fetchStats()}
+function applyFilter(){fetchQuestions()}
+async function clearAll(){if(!confirm('确定清空所有题目？'))return;await api('/api/clear',{method:'POST'});toast('题库已清空');fetchQuestions();fetchSources();fetchStats()}
+
+// Practice
+async function startPractice(){const type=document.getElementById('practice-type').value,shuffle=document.getElementById('shuffle-mode').checked;let srcs=[];const srcDiv=document.getElementById('practice-sources');if(srcDiv){const checked=srcDiv.querySelectorAll('input[type=\"checkbox\"]:not([onchange*=\"toggleAll\"]):checked');srcs=Array.from(checked).map(function(c){return c.value}).filter(Boolean)}
+let all=[];const params=new URLSearchParams();if(type)params.set('type',type)
+if(srcs.length){for(let i=0;i<srcs.length;i++){const p=new URLSearchParams();if(type)p.set('type',type);p.set('source',srcs[i]);const part=await api('/api/questions?'+p.toString());all=all.concat(part)}}else{all=await api('/api/questions?'+params.toString())}
+if(!all.length){toast('没有符合条件的题目');return}
+pQueue=shuffle?all.sort(function(){return Math.random()-0.5}):all;pIdx=0;pAnswered=false
+document.getElementById('practice-setup').style.display='none'
+document.getElementById('practice-session').style.display='block'
+showQuestion()}
+
+async function showQuestion(){if(pIdx>=pQueue.length){document.getElementById('p-counter').textContent='全部完成！';document.getElementById('q-card').innerHTML='<div class=\"empty-state\"><h3>练习完成</h3></div>';return}
+const q=pQueue[pIdx];pAnswered=false
+document.getElementById('p-counter').textContent='第 '+(pIdx+1)+' / '+pQueue.length+' 题'
+document.getElementById('p-progress').style.width=((pIdx+1)/pQueue.length*100)+'%'
+document.getElementById('p-question').innerHTML=q.question.replace(/\n/g,'<br>')
+const oe=document.getElementById('p-options')
+if(q.options&&q.options.length){oe.style.display='';oe.innerHTML=q.options.map(function(o,i){return '<label class=\"opt-item\" data-idx=\"'+i+'\"><span>'+o+'</span></label>'}).join('')
+oe.querySelectorAll('.opt-item').forEach(function(el){el.addEventListener('click',function(){selectOption(q,parseInt(el.dataset.idx))})})}else{oe.style.display='none'}
+document.getElementById('p-feedback').className='feedback';document.getElementById('p-feedback').style.display='none'
+if(q.hasAnswer){const data=await api('/api/questions/'+q.id+'/answer');q._answer=data.answer}else{q._answer=''}}
+
+async function selectOption(q,idx){if(pAnswered)return
+if(q.type==='multichoice'){document.querySelectorAll('#p-options .opt-item')[idx].classList.toggle('selected');return}
+pAnswered=true;const labels=document.querySelectorAll('#p-options .opt-item'),userChoice=String.fromCharCode(65+idx),isCorrect=userChoice===q._answer
+labels.forEach(function(el){el.classList.add('locked')})
+labels.forEach(function(el,i){const letter=String.fromCharCode(65+i);if(i===idx){el.classList.add(isCorrect?'correct-hit':'wrong-hit')}else if(letter===q._answer){el.classList.add('show-answer')}})
+const fb=document.getElementById('p-feedback')
+if(isCorrect){fb.className='feedback correct show';fb.innerHTML='正确！答案：<b>'+q._answer+'</b>'}else{fb.className='feedback incorrect show';fb.innerHTML='错误，正确答案是 <b>'+q._answer+'</b>'}
+api('/api/questions/'+q.id+'/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({correct:isCorrect})})}
+
+function nextQuestion(){if(pIdx<pQueue.length-1){pIdx++;showQuestion()}}
+function prevQuestion(){if(pIdx>0){pIdx--;showQuestion()}}
+function endPractice(){document.getElementById('practice-setup').style.display='';document.getElementById('practice-session').style.display='none'
+document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active')});document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')})
+document.querySelector('[data-tab=\"stats\"]').classList.add('active');document.getElementById('panel-stats').classList.add('active');fetchStats()}
+
+async function fetchStats(){const s=await api('/api/stats')
+document.getElementById('s-total').textContent=s.total;document.getElementById('s-practiced').textContent=s.practiced
+document.getElementById('s-correct').textContent=s.correct;document.getElementById('s-incorrect').textContent=s.incorrect
+document.getElementById('total-badge').textContent=s.total+' 题'}
+
+// Import
+const dz=document.getElementById('drop-zone'),fi=document.getElementById('file-input')
+dz.addEventListener('click',function(){fi.click()})
+dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('dragover')})
+dz.addEventListener('dragleave',function(){dz.classList.remove('dragover')})
+dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('dragover');handleFiles(Array.from(e.dataTransfer.files))})
+fi.addEventListener('change',function(){handleFiles(Array.from(fi.files));fi.value=''})
+
+async function handleFiles(files){const result=document.getElementById('import-result');result.style.display='block';result.innerHTML='<p style=\"color:var(--gray)\">正在导入...</p>';let ta=0,tp=0
+for(let i=0;i<files.length;i++){const fd=new FormData();fd.append('file',files[i]);try{const r=await fetch('/api/import',{method:'POST',body:fd});const d=await r.json();if(r.ok){ta+=d.added;tp+=d.total}else{toast('导入失败: '+(d.error||''))}}catch(e){toast('上传失败: '+e.message)}}
+result.innerHTML='<p>导入完成：共解析 '+tp+' 道题，新增 '+ta+' 道</p>';fetchSources();fetchStats()}
+
+fetchStats();fetchSources()
+</script>
+</body>
+</html>
